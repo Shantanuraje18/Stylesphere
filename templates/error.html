@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="wrap section"><div class="empty"><h1 class="h2">{{ code }} - {{ title }}</h1><p>{{ msg }}</p>
+<a class="btn btn-primary" href="{{ url_for('index') }}">Back to home</a></div></section>
+{% endblock %}

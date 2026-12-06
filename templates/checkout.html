@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="wrap section two-col">
+  <form method="post" class="panel form" novalidate>
+    <h1 class="h2">Delivery details</h1>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input name="name" value="{{ form.name }}" required autocomplete="name"></label>
+    <label>Email (receipt goes here)<input type="email" name="email" value="{{ form.email }}" required autocomplete="email"></label>
+    <label>Phone<input name="phone" value="{{ form.phone }}" required autocomplete="tel"></label>
+    <label>Address<textarea name="address" rows="3" required autocomplete="street-address">{{ form.address }}</textarea></label>
+    <fieldset><legend>Payment method</legend>
+      {% for m in methods %}<label class="radio"><input type="radio" name="payment_method" value="{{ m }}" {{ 'checked' if form.payment_method == m }}> {{ m }}</label>{% endfor %}
+      <p class="muted small">Payment is recorded with the order; no card details are collected here.</p>
+    </fieldset>
+    <button class="btn btn-primary btn-lg">Place order - {{ total|inr }}</button>
+  </form>
+  <aside class="panel">
+    <h2 class="h3">Order summary</h2>
+    {% for r in rows %}<div class="sum-row"><span>{{ r.name }} &times; {{ r.qty }}</span><b>{{ (r.price * r.qty)|inr }}</b></div>{% endfor %}
+    <div class="sum-row total"><span>Total</span><b>{{ total|inr }}</b></div>
+  </aside>
+</section>
+{% endblock %}

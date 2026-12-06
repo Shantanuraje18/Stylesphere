@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<section class="wrap section narrow">
+  <h1 class="h2">Your cart</h1>
+  {% if rows %}
+  <div class="cart-list">
+    {% for r in rows %}
+    <div class="cart-row">
+      <img src="{{ r.image_url or url_for('product_placeholder', pid=r.product_id) }}" alt="" referrerpolicy="no-referrer"
+           onerror="this.onerror=null;this.src='{{ url_for('product_placeholder', pid=r.product_id) }}'">
+      <div class="cart-info"><strong>{{ r.name }}</strong><span>{{ r.price|inr }} each</span>
+        {% if r.tryon_enabled %}<a href="{{ url_for('tryon', product_id=r.product_id) }}">Try on again</a>{% endif %}</div>
+      <form method="post" action="{{ url_for('cart_update') }}" class="qty">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="product_id" value="{{ r.product_id }}">
+        <label class="sr" for="q{{ r.product_id }}">Quantity</label>
+        <input id="q{{ r.product_id }}" type="number" name="qty" min="1" max="20" value="{{ r.qty }}"><button class="btn btn-ghost btn-sm">Update</button>
+      </form>
+      <b class="line">{{ (r.price * r.qty)|inr }}</b>
+      <form method="post" action="{{ url_for('cart_remove') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="product_id" value="{{ r.product_id }}"><button class="linkbtn danger" aria-label="Remove {{ r.name }}">Remove</button></form>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="cart-total"><span>Total <small>(free delivery)</small></span><strong>{{ total|inr }}</strong></div>
+  <div class="cta-row end"><a class="btn btn-ghost" href="{{ url_for('shop') }}">Keep shopping</a><a class="btn btn-primary btn-lg" href="{{ url_for('checkout') }}">Checkout</a></div>
+  {% else %}
+  <div class="empty"><h3>Your cart is empty</h3><p>Find something you like, then try it on.</p><a class="btn btn-primary" href="{{ url_for('shop') }}">Browse the shop</a></div>
+  {% endif %}
+</section>
+{% endblock %}

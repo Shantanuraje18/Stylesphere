@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<section class="wrap section two-col">
+  <form method="post" class="panel form" novalidate>
+    <h1 class="h2">My account</h1>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="muted">Username: <b>{{ me.username }}</b> &middot; Role: {{ me.role }} &middot; Member since {{ me.created_at[:10] }}</p>
+    <label>Full name<input name="full_name" value="{{ me.full_name }}"></label>
+    <label>Email<input type="email" name="email" value="{{ me.email }}" required></label>
+    <label>Phone<input name="phone" value="{{ me.phone }}"></label>
+    <label>Address<textarea name="address" rows="3">{{ me.address }}</textarea></label>
+    <button class="btn btn-primary">Save changes</button>
+  </form>
+  <form method="post" action="{{ url_for('account_password') }}" class="panel form" novalidate>
+    <h2 class="h3">Change password</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Current password<input type="password" name="old_password" required autocomplete="current-password"></label>
+    <label>New password<input type="password" name="new_password" required minlength="6" autocomplete="new-password"></label>
+    <button class="btn btn-ghost">Change password</button>
+  </form>
+</section>
+{% endblock %}

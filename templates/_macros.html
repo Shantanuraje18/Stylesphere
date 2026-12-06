@@ -1,0 +1,25 @@
+{% macro product_card(p) %}
+<article class="card">
+  <a class="card-img" href="{{ url_for('tryon', product_id=p.id) if p.tryon_enabled else url_for('shop', category=p.category) }}" tabindex="-1">
+    <img src="{{ p.image_url or url_for('product_placeholder', pid=p.id) }}" alt="{{ p.name }}" loading="lazy"
+         referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ url_for('product_placeholder', pid=p.id) }}'">
+    {% if p.mrp > p.price %}<span class="badge">{{ ((p.mrp - p.price) * 100 / p.mrp)|round|int }}% off</span>{% endif %}
+  </a>
+  <div class="card-body">
+    <h3>{{ p.name }}</h3>
+    <p class="muted">{{ p.description }}</p>
+    <p class="price"><b>{{ p.price|inr }}</b>{% if p.mrp > p.price %} <s>{{ p.mrp|inr }}</s>{% endif %}</p>
+    <div class="actions">
+      {% if p.tryon_enabled %}<a class="btn btn-primary" href="{{ url_for('tryon', product_id=p.id) }}">Try it on</a>{% endif %}
+      <form method="post" action="{{ url_for('cart_add') }}" class="js-add">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="product_id" value="{{ p.id }}">
+        <button class="btn btn-ghost">Add to cart</button>
+      </form>
+      <form method="post" action="{{ url_for('cart_add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="go" value="checkout"><button class="btn btn-link">Buy now</button>
+      </form>
+    </div>
+  </div>
+</article>
+{% endmacro %}

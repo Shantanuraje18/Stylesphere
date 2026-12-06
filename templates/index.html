@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card with context %}
+{% block title %}Try it on before you buy it{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">Style Sphere Pvt. Ltd., Pune</p>
+      <h1>See it on you before it ships.</h1>
+      <p class="lead">Upload any photo - a selfie, a mirror shot, a full-length picture - and the outfit lands on you in seconds. No strict photo rules.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('tryon') }}">Open the try-on studio</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('shop', sale=1) }}">Up to 70% off</a>
+      </div>
+    </div>
+    <div class="hero-demo">
+      <div class="cmp" data-cmp>
+        <img class="cmp-after" src="{{ url_for('static', filename='images/hero_after.jpg') }}" alt="Model wearing a black tee">
+        <img class="cmp-before" src="{{ url_for('static', filename='images/hero_before.jpg') }}" alt="Same model before">
+        <span class="cmp-tag l">Before</span><span class="cmp-tag r">After</span>
+        <div class="cmp-handle" aria-hidden="true"></div>
+        <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison">
+      </div>
+      <a class="hero-link" href="{{ url_for('tryon', product_id=1) }}">Try the Classic Black Tee on yourself</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>Shop by category</h2><a href="{{ url_for('shop') }}">All products</a></div>
+  <div class="cat-grid">
+    {% for key, label in CATEGORIES %}
+      <a class="cat" href="{{ url_for('shop', category=key) }}"><strong>{{ label }}</strong><span>{{ counts.get(key, 0) }} styles</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>Try these on first</h2><a href="{{ url_for('tryon') }}">Open studio</a></div>
+  <div class="grid">{% for p in featured %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+
+<section class="band">
+  <div class="wrap steps">
+    <div><h3>1. Add a photo</h3><p>Upload, snap with your phone camera, or use the demo model. JPG, PNG, WEBP, HEIC and BMP all work.</p></div>
+    <div><h3>2. We fit the outfit</h3><p>Your shoulders and hips are located and the garment is warped onto you. If we can't find you, you place it by hand.</p></div>
+    <div><h3>3. Keep what you love</h3><p>Slide before/after, download your final look and add the outfit to your cart in one tap.</p></div>
+  </div>
+</section>
+{% endblock %}

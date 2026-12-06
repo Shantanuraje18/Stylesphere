@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Virtual try-on{% endblock %}
+{% block bodyclass %}page-tryon{% endblock %}
+{% block content %}
+<section class="wrap tryon" id="tryon" data-process="{{ url_for('api_tryon_process') }}" data-save="{{ url_for('api_tryon_save') }}"
+         data-product="{{ selected.id if selected else '' }}">
+  <div class="stage-col">
+    <div class="toolbar">
+      <label class="btn btn-primary" for="photoInput">Upload photo</label>
+      <input id="photoInput" type="file" accept="image/*,.heic,.heif,.webp,.bmp" hidden>
+      <label class="btn btn-ghost" for="captureInput">Take photo</label>
+      <input id="captureInput" type="file" accept="image/*" capture="user" hidden>
+      <button class="btn btn-ghost" id="camBtn" hidden>Live camera</button>
+      <button class="btn btn-link" id="demoBtn">Use demo model</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="drop-hint" id="dropHint">Drop a photo here or use the buttons above</div>
+
+      <!-- Before / After comparison -->
+      <div class="cmp stage-cmp" id="cmp" data-cmp>
+        <img class="cmp-after" id="afterImg" alt="Your look with the selected outfit">
+        <img class="cmp-before" id="beforeImg" alt="Your original photo">
+        <span class="cmp-tag l">Before</span><span class="cmp-tag r">After</span>
+        <div class="cmp-handle" aria-hidden="true"></div>
+        <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison">
+      </div>
+
+      <!-- Interactive studio (drag / scale / rotate / opacity) -->
+      <div class="studio" id="studio" hidden>
+        <img id="studioPerson" alt="Your photo" draggable="false">
+        <img id="studioGarment" alt="Outfit - drag to move" draggable="false">
+      </div>
+
+      <div class="loading" id="loading" hidden><span class="spin"></span><span id="loadingText">Fitting outfit...</span></div>
+    </div>
+
+    <div class="status-row">
+      <span class="tier" id="tierBadge" hidden></span>
+      <button class="btn btn-ghost btn-sm" id="studioToggle" hidden aria-pressed="false">Fine-tune by hand</button>
+    </div>
+    <ul class="notices" id="notices" aria-live="polite"></ul>
+
+    <div class="studio-controls" id="studioControls" hidden>
+      <label>Size <input type="range" id="sSize" min="40" max="220" value="100"></label>
+      <label>Rotate <input type="range" id="sRot" min="-45" max="45" value="0"></label>
+      <label>Opacity <input type="range" id="sOp" min="30" max="100" value="100"></label>
+      <div class="studio-btns">
+        <button class="btn btn-ghost btn-sm" id="sReset">Reset</button>
+        <button class="btn btn-primary btn-sm" id="sSave">Save this look</button>
+      </div>
+      <p class="muted small">Drag the outfit on the photo to move it.</p>
+    </div>
+  </div>
+
+  <aside class="side-col">
+    <div class="panel pinfo">
+      <h1 class="h3" id="pName">{{ selected.name if selected else 'No outfits yet' }}</h1>
+      <p class="price"><b id="pPrice">{{ selected.price|inr if selected }}</b></p>
+      <div class="buy">
+        <button class="btn btn-primary btn-lg block" id="addOutfit" {{ 'disabled' if not selected }}>Add this outfit to cart</button>
+        <a class="btn btn-ghost block" id="downloadBtn" href="#" aria-disabled="true">Download final look</a>
+        <form method="post" action="{{ url_for('cart_add') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" id="buyId" value="{{ selected.id if selected }}">
+          <input type="hidden" name="go" value="checkout"><button class="btn btn-link block">Buy now</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="chips" id="filterChips" role="group" aria-label="Filter outfits">
+        <button class="chip on" data-cat="">All</button>
+        {% for key, label in CATEGORIES %}{% if key != 'accessories' %}<button class="chip" data-cat="{{ key }}">{{ label }}</button>{% endif %}{% endfor %}
+      </div>
+      <div class="thumbs" id="thumbs">
+        {% for p in products %}
+        <button class="thumb {{ 'on' if selected and selected.id == p.id }}" data-id="{{ p.id }}" data-cat="{{ p.category }}"
+                data-name="{{ p.name }}" data-price="{{ p.price|inr }}" aria-label="Try {{ p.name }}">
+          <img src="{{ p.image_url or url_for('product_placeholder', pid=p.id) }}" alt="" loading="lazy" referrerpolicy="no-referrer"
+               onerror="this.onerror=null;this.src='{{ url_for('product_placeholder', pid=p.id) }}'">
+          <span>{{ p.name }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</section>
+
+<dialog id="camDialog" class="cam">
+  <video id="camVideo" autoplay playsinline muted></video>
+  <div class="cam-btns"><button class="btn btn-primary" id="camSnap">Capture</button><button class="btn btn-ghost" id="camClose">Cancel</button></div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tryon.js') }}"></script>{% endblock %}

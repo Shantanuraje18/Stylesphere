@@ -1,0 +1,10 @@
+.env
+.secret_key
+stylesphere.db*
+__pycache__/
+venv/
+static/uploads/tryon_user/*
+static/uploads/tryon_out/*
+static/uploads/garments_clean/*
+static/uploads/garments_src/*
+!static/uploads/*/.gitkeep

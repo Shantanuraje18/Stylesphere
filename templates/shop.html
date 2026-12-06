@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card with context %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <div class="section-head"><h1 class="h2">{% if sale %}Sale: up to 70% off{% elif cat %}{{ dict(CATEGORIES)[cat] }}{% else %}Our latest collection{% endif %}</h1></div>
+  <form class="filters" method="get" action="{{ url_for('shop') }}">
+    <div class="chips" role="group" aria-label="Category">
+      <a class="chip {{ '' if cat else 'on' }}" href="{{ url_for('shop', sort=sort) }}">All</a>
+      {% for key, label in CATEGORIES %}<a class="chip {{ 'on' if cat == key }}" href="{{ url_for('shop', category=key, sort=sort) }}">{{ label }}</a>{% endfor %}
+      <a class="chip {{ 'on' if sale }}" href="{{ url_for('shop', sale=1) }}">On sale</a>
+    </div>
+    <input type="hidden" name="category" value="{{ cat }}">{% if sale %}<input type="hidden" name="sale" value="1">{% endif %}
+    <input type="search" name="q" value="{{ term }}" placeholder="Search styles" aria-label="Search">
+    <select name="sort" aria-label="Sort" onchange="this.form.submit()">
+      <option value="new" {{ 'selected' if sort == 'new' }}>Newest</option>
+      <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Price: low to high</option>
+      <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Price: high to low</option>
+    </select>
+    <button class="btn btn-ghost">Search</button>
+  </form>
+  {% if products %}
+    <div class="grid">{% for p in products %}{{ product_card(p) }}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><h3>No styles match that search</h3><p>Try a different word or <a href="{{ url_for('shop') }}">browse everything</a>.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<section class="wrap section narrow">
+  <h1 class="h2">My orders</h1>
+  {% for d in data %}
+  <article class="panel order">
+    <header><strong>#SS-{{ d.o.id }}</strong><span class="status s-{{ d.o.status|lower }}">{{ d.o.status }}</span><time>{{ d.o.created_at[:16] }}</time></header>
+    <ul>{% for i in d['items'] %}<li><span>{{ i.name }} &times; {{ i.qty }}</span><b>{{ (i.price * i.qty)|inr }}</b></li>{% endfor %}</ul>
+    <footer><span>{{ d.o.payment_method }}</span><strong>Total {{ d.o.total|inr }}</strong></footer>
+  </article>
+  {% else %}
+  <div class="empty"><h3>No orders yet</h3><p>Your confirmed orders will appear here.</p><a class="btn btn-primary" href="{{ url_for('shop') }}">Start shopping</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

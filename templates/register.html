@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="wrap section"><form method="post" class="panel form auth" novalidate>
+  <h1 class="h2">Create your account</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Full name<input name="full_name" value="{{ form.full_name }}" autocomplete="name"></label>
+  <label>Username<input name="username" value="{{ form.username }}" required autocomplete="username"></label>
+  <label>Email<input type="email" name="email" value="{{ form.email }}" required autocomplete="email"></label>
+  <label>Password (6+ characters)<input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+  <button class="btn btn-primary btn-lg">Create account</button>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</form></section>
+{% endblock %}

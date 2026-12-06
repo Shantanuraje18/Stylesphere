@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Stylesphere{% endblock %} | Stylesphere</title>
+  <meta name="description" content="Stylesphere - your personalised fashion store with virtual try-on.">
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Stylesphere home">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="44" height="44">
+      <span>Style<b>sphere</b></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">&#9776;</button>
+    <nav id="nav" class="nav">
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{{ url_for('shop') }}" {% if request.endpoint == 'shop' %}aria-current="page"{% endif %}>Shop</a>
+      <a href="{{ url_for('tryon') }}" class="nav-try" {% if request.endpoint == 'tryon' %}aria-current="page"{% endif %}>Try-On</a>
+      <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>About</a>
+      <a href="{{ url_for('blog') }}" {% if request.endpoint == 'blog' %}aria-current="page"{% endif %}>Blog</a>
+      <a href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+    </nav>
+    <div class="tools">
+      {% if me %}
+        {% if me.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
+        <a href="{{ url_for('orders') }}">Orders</a>
+        <a href="{{ url_for('account') }}">{{ me.username }}</a>
+        <form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Log out</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+      <a class="cart-pill" href="{{ url_for('cart') }}" aria-label="Cart, {{ cart_count }} items">Cart <span id="cartCount">{{ cart_count }}</span></a>
+    </div>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}<div class="wrap flashes">
+    {% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}
+  </div>{% endif %}
+{% endwith %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div>
+      <strong>Style Sphere Pvt. Ltd.</strong><br>
+      <span class="muted-on-dark">Warje Malwadi, Pune, India &middot; +91 9359 14 7021</span>
+    </div>
+    <div class="foot-links">
+      <a href="{{ url_for('shop') }}">Shop</a><a href="{{ url_for('tryon') }}">Try-On</a>
+      <a href="{{ url_for('about') }}">About</a><a href="{{ url_for('contact') }}">Contact</a>
+    </div>
+  </div>
+  <div class="wrap credit">&copy; {{ year }} Style Sphere. {{ CREDIT }}</div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

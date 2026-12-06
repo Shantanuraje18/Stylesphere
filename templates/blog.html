@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<section class="wrap section narrow">
+  <h1 class="h2">Latest updates and fashion news</h1>
+  {% for title, body in posts %}
+  <details class="panel post"><summary>{{ title }}</summary><p>{{ body }}</p></details>
+  {% endfor %}
+</section>
+{% endblock %}

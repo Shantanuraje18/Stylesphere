@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="wrap section two-col">
+  <div>
+    <h1 class="h2">Contact us</h1>
+    <p class="lead dark">Questions about an order, sizing or the try-on? Send a note and we'll reply by email.</p>
+    <dl class="contact-list">
+      <dt>Phone</dt><dd>+91 9359 14 7021</dd>
+      <dt>Email</dt><dd>surajdhanariya@gmail.com</dd>
+      <dt>Address</dt><dd>Warje Malwadi, Pune, India</dd>
+    </dl>
+    <div class="map"><iframe title="Map to Warje Malwadi, Pune" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3782.982292852302!2d73.7929279749606!3d18.466640170227274!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf7c126bc3b9%3A0x58794d2e3816dfc2!2sWarje%20Malwadi%2C%20Pune%2C%20Maharashtra%20411058!5e0!3m2!1sen!2sin!4v1692096000000!5m2!1sen!2sin"></iframe></div>
+  </div>
+  <form method="post" class="panel form" novalidate>
+    <h2 class="h3">Send a message</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name<input name="name" value="{{ form.name or (me.full_name if me) or '' }}" required autocomplete="name"></label>
+    <label>Email<input type="email" name="email" value="{{ form.email or (me.email if me) or '' }}" required autocomplete="email"></label>
+    <label>Message<textarea name="message" rows="6" required>{{ form.message }}</textarea></label>
+    <button class="btn btn-primary btn-lg">Send message</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<section class="wrap section admin">
+  <h1 class="h2">Admin dashboard</h1>
+  <div class="stats">
+    <div class="stat"><b>{{ stats.orders }}</b><span>Orders</span></div>
+    <div class="stat"><b>{{ stats.revenue|inr }}</b><span>Revenue</span></div>
+    <div class="stat"><b>{{ stats.users }}</b><span>Users</span></div>
+    <div class="stat"><b>{{ stats.messages }}</b><span>Messages</span></div>
+  </div>
+  <p class="sys">
+    Gmail: <b class="{{ 'ok' if mail_ok else 'warn' }}">{{ 'connected' if mail_ok else 'not configured (emails are skipped - set MAIL_USERNAME and MAIL_APP_PASSWORD in .env)' }}</b> &middot;
+    Try-on Tier 1 (AI): <b class="{{ 'ok' if vton_on else '' }}">{{ 'enabled' if vton_on else 'off - using local pose-guided fit' }}</b>
+  </p>
+  <nav class="tabs" aria-label="Admin sections"><a href="#orders">Orders</a><a href="#products">Products</a><a href="#users">Users</a><a href="#messages">Messages</a><a href="#emails">Email log</a></nav>
+
+  <h2 id="orders" class="h3">Orders</h2>
+  {% for d in data %}
+  <article class="panel order">
+    <header><strong>#SS-{{ d.o.id }}</strong><span class="status s-{{ d.o.status|lower }}">{{ d.o.status }}</span><time>{{ d.o.created_at[:16] }}</time></header>
+    <p class="small">{{ d.o.name }} &lt;{{ d.o.email }}&gt; &middot; {{ d.o.phone }}<br>{{ d.o.address }}</p>
+    <ul>{% for i in d['items'] %}<li><span>{{ i.name }} &times; {{ i.qty }}</span><b>{{ (i.price * i.qty)|inr }}</b></li>{% endfor %}</ul>
+    <footer>
+      <span>{{ d.o.payment_method }} &middot; <b>{{ d.o.total|inr }}</b></span>
+      <form method="post" action="{{ url_for('admin_order_status', oid=d.o.id) }}" class="row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" aria-label="Order status">{% for s in statuses %}<option {{ 'selected' if s == d.o.status }}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn btn-primary btn-sm">Update &amp; email customer</button>
+      </form>
+    </footer>
+  </article>
+  {% else %}<div class="empty small"><p>No orders yet.</p></div>{% endfor %}
+
+  <h2 id="products" class="h3">Products</h2>
+  <form method="post" action="{{ url_for('admin_product_save') }}" enctype="multipart/form-data" class="panel form grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+    <h3 class="h3 span">{{ 'Edit ' ~ edit.name if edit else 'Add a product' }}</h3>
+    <label>Name<input name="name" value="{{ edit.name if edit }}" required></label>
+    <label>Price (INR)<input type="number" name="price" min="1" value="{{ edit.price if edit }}" required></label>
+    <label>MRP (strike-through, optional)<input type="number" name="mrp" min="0" value="{{ edit.mrp if edit }}"></label>
+    <label>Category<select name="category">{% for k, l in CATEGORIES %}<option value="{{ k }}" {{ 'selected' if edit and edit.category == k }}>{{ l }}</option>{% endfor %}</select></label>
+    <label>Garment type (try-on fit)<select name="garment_type">{% for k in ['top', 'jacket', 'dress', 'bottom'] %}<option {{ 'selected' if edit and edit.garment_type == k }}>{{ k }}</option>{% endfor %}</select></label>
+    <label>Fallback colour<input type="color" name="color" value="{{ edit.color if edit else '#444444' }}"></label>
+    <label class="span">Description<input name="description" value="{{ edit.description if edit }}"></label>
+    <label>Product photo URL<input name="image_url" value="{{ edit.image_url if edit }}" placeholder="https://... or leave blank and upload"></label>
+    <label>...or upload product photo<input type="file" name="image_file" accept="image/*"></label>
+    <label class="span">Try-on garment image (flat-lay / ghost-mannequin on a plain background works best; PNG with transparency is used as-is)
+      <input type="file" name="garment_file" accept="image/*"></label>
+    <label class="check"><input type="checkbox" name="tryon_enabled" value="1" {{ 'checked' if not edit or edit.tryon_enabled }}> Enable virtual try-on</label>
+    <label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if not edit or edit.active }}> Visible in shop</label>
+    <div class="span row"><button class="btn btn-primary">{{ 'Save changes' if edit else 'Add product' }}</button>{% if edit %}<a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}#products">Cancel</a>{% endif %}</div>
+  </form>
+  <div class="table-wrap"><table class="tbl">
+    <tr><th>ID</th><th>Name</th><th>Category</th><th>Type</th><th>Price</th><th>Try-on</th><th>Shop</th><th></th></tr>
+    {% for p in products %}
+    <tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.category }}</td><td>{{ p.garment_type }}</td><td>{{ p.price|inr }}</td>
+      <td>{{ 'yes' if p.tryon_enabled else '-' }}</td><td>{{ 'visible' if p.active else 'hidden' }}</td>
+      <td class="row"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_dashboard', edit=p.id) }}#products">Edit</a>
+        <form method="post" action="{{ url_for('admin_product_delete', pid=p.id) }}" onsubmit="return confirm('Delete {{ p.name|e }}?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm">Delete</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  <form method="post" action="{{ url_for('admin_rebuild_garments') }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-ghost btn-sm">Rebuild try-on garment cache</button><span class="muted small">Re-runs background removal for every product.</span>
+  </form>
+
+  <h2 id="users" class="h3">Users</h2>
+  <div class="table-wrap"><table class="tbl">
+    <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr>
+    {% for u in users %}
+    <tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.created_at[:10] }}</td>
+      <td class="row">{% if u.id != me.id %}
+        <form method="post" action="{{ url_for('admin_user_role', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm">Make {{ 'user' if u.role == 'admin' else 'admin' }}</button></form>
+        <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}" onsubmit="return confirm('Delete this user?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm">Delete</button></form>
+      {% else %}<span class="muted small">you</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+
+  <h2 id="messages" class="h3">Contact messages</h2>
+  {% for m in messages %}
+  <article class="panel msg"><header><strong>{{ m.name }}</strong> <a href="mailto:{{ m.email }}">{{ m.email }}</a><time>{{ m.created_at[:16] }}</time></header>
+    <p>{{ m.message }}</p>
+    <form method="post" action="{{ url_for('admin_message_delete', mid=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn danger">Delete</button></form></article>
+  {% else %}<div class="empty small"><p>No messages yet.</p></div>{% endfor %}
+
+  <h2 id="emails" class="h3">Email log (last 25)</h2>
+  <div class="table-wrap"><table class="tbl">
+    <tr><th>When</th><th>To</th><th>Subject</th><th>Status</th><th>Detail</th></tr>
+    {% for e in emails %}<tr><td>{{ e.created_at[:16] }}</td><td>{{ e.to_addr }}</td><td>{{ e.subject }}</td><td>{{ e.status }}</td><td class="small">{{ e.detail }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Nothing sent yet.</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endblock %}

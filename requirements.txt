@@ -1,0 +1,13 @@
+# Tested together on Python 3.10-3.12 (pip check: no conflicts).
+# mediapipe 0.10.21 is the last line that ships the bundled offline pose model + `mp.solutions.pose`;
+# it needs numpy<2, so rembg is pinned to a release that accepts numpy 1.x.
+Flask>=3.0,<4
+python-dotenv>=1.0
+Werkzeug>=3.0
+numpy>=1.26,<2
+Pillow>=10.0
+pillow-heif>=0.16
+opencv-python-headless>=4.8,<4.12
+mediapipe==0.10.21
+rembg[cpu]==2.0.67
+requests>=2.31

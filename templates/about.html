@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="wrap section narrow prose">
+  <h1 class="h2">About Style Sphere</h1>
+  <h2 class="h3">Our mission</h2>
+  <p>To bring world-class fashion and lifestyle products to our customers, blending quality, comfort and style at affordable prices.</p>
+  <h2 class="h3">Our vision</h2>
+  <p>To become the most trusted fashion destination, where every individual finds something that reflects their personality and taste.</p>
+  <h2 class="h3">Meet the team</h2>
+  <div class="team">
+    <div><strong>Ramesh Dhanariya</strong><span>Founder &amp; CEO</span></div>
+    <div><strong>Sangeeta Dhanariya</strong><span>Creative Director</span></div>
+    <div><strong>Suraj Dhanariya</strong><span>Marketing Head</span></div>
+  </div>
+  <h2 class="h3">Behind the website</h2>
+  <div class="panel dev">
+    <p><strong>{{ CREDIT }}</strong></p>
+    <p class="muted">Full-stack Flask + SQLite storefront with a fail-safe virtual try-on that works on any photo.</p>
+  </div>
+</section>
+{% endblock %}
